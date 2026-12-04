@@ -1,0 +1,198 @@
+
+name: Generate GitHub Statistics
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  statistics:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate statistics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: Trevor-67
+        run: |
+          mkdir -p dist
+
+          python <<'PY'
+          import os
+          import json
+          import subprocess
+          from collections import Counter
+          from html import escape
+
+          username = os.environ["USERNAME"]
+
+          def api(*args):
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", *args], text=True
+              ))
+
+          user = api(f"users/{username}")
+
+          pages = api(
+              "--paginate", "--slurp",
+              f"users/{username}/repos?per_page=100"
+          )
+
+          repos = [repo for page in pages for repo in page]
+          repos = [repo for repo in repos if not repo["fork"]]
+
+          stars = sum(repo["stargazers_count"] for repo in repos)
+
+          languages = Counter()
+
+          for repo in repos:
+              data = api(
+                  f"repos/{username}/{repo['name']}/languages"
+              )
+              languages.update(data)
+
+          query = """
+          query($login: String!) {
+            user(login: $login) {
+              contributionsCollection {
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      contributionCount
+                      date
+                    }
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          result = api(
+              "graphql",
+              "-f", f"query={query}",
+              "-F", f"login={username}"
+          )
+
+          calendar = result["data"]["user"][
+              "contributionsCollection"
+          ]["contributionCalendar"]
+
+          def save(filename, width, height, content):
+              svg = f"""
+              <svg xmlns="http://www.w3.org/2000/svg"
+                   width="{width}" height="{height}"
+                   viewBox="0 0 {width} {height}">
+                <rect width="100%" height="100%"
+                      rx="12" fill="#0B1120"/>
+                {content}
+              </svg>
+              """
+              with open(f"dist/{filename}", "w") as file:
+                  file.write(svg)
+
+          def text(x, y, value, size=16, color="#E2E8F0"):
+              return (
+                  f'<text x="{x}" y="{y}" '
+                  f'font-family="Arial,sans-serif" '
+                  f'font-size="{size}" fill="{color}">'
+                  f'{escape(str(value))}</text>'
+              )
+
+          stats = text(25, 35, "GitHub Statistics", 22, "#22D3EE")
+
+          metrics = [
+              ("Public repositories", user["public_repos"]),
+              ("Stars earned (non-forks)", stars),
+              ("Followers", user["followers"]),
+              ("Contributions (past year)", calendar["totalContributions"])
+          ]
+
+          for i, (label, value) in enumerate(metrics):
+              y = 75 + i * 32
+              stats += text(25, y, label)
+              stats += text(355, y, value, 18, "#22D3EE")
+
+          save("github-stats.svg", 440, 205, stats)
+
+          top = languages.most_common(6)
+          total = sum(languages.values()) or 1
+
+          colors = [
+              "#22D3EE", "#818CF8", "#FBBF24",
+              "#34D399", "#F472B6", "#60A5FA"
+          ]
+
+          lang = text(25, 35, "Top Languages", 22, "#22D3EE")
+
+          for i, (name, count) in enumerate(top):
+              y = 65 + i * 32
+              percent = count / total * 100
+
+              lang += text(25, y, name, 14)
+              lang += text(350, y, f"{percent:.1f}%", 14)
+
+              lang += (
+                  f'<rect x="25" y="{y+7}" width="390" '
+                  f'height="5" rx="2" fill="#1E293B"/>'
+              )
+
+              lang += (
+                  f'<rect x="25" y="{y+7}" '
+                  f'width="{390*percent/100:.2f}" '
+                  f'height="5" rx="2" fill="{colors[i]}"/>'
+              )
+
+          save("top-languages.svg", 440, 265, lang)
+
+          days = [
+              day for week in calendar["weeks"]
+              for day in week["contributionDays"]
+          ][-30:]
+
+          counts = [day["contributionCount"] for day in days]
+          maximum = max(counts + [1])
+
+          graph = text(
+              25, 35, "Contribution Activity - Last 30 Days",
+              22, "#22D3EE"
+          )
+
+          graph += text(
+              25, 60, f"Total contributions: {sum(counts)}",
+              14
+          )
+
+          for i, count in enumerate(counts):
+              height = count / maximum * 135
+              x = 35 + i * 26
+
+              graph += (
+                  f'<rect x="{x}" y="{220-height}" '
+                  f'width="17" height="{max(height, 2)}" '
+                  f'rx="3" fill="#0891B2">'
+                  f'<title>{days[i]["date"]}: {count}</title>'
+                  f'</rect>'
+              )
+
+          if days:
+              graph += text(35, 248, days[0]["date"], 12)
+              graph += text(720, 248, days[-1]["date"], 12)
+
+          save("activity-graph.svg", 850, 270, graph)
+
+          print("All statistics generated successfully.")
+          PY
+
+      - name: Publish statistics
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: statistics
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
