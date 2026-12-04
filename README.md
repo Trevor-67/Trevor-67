@@ -1,3 +1,7 @@
+<p align="center">
+  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0B1120,100:0891B2&height=220&section=header&text=Phetego%20Tjie&fontSize=55&fontColor=FFFFFF&animation=fadeIn&fontAlignY=35&desc=Software%20Developer%20%7C%20.NET%20%7C%20Python%20%7C%20AI&descAlignY=58&descSize=18" />
+</p>
+
 
 # Hi, I'm Phetego Tjie 👋
 
@@ -278,6 +282,22 @@ Relevant areas of study:
 
 ---
 
+## 📈 Contribution Activity
+
+[![Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=Trevor-67&bg_color=0B1120&color=22D3EE&line=0891B2&point=FFFFFF&area=true&hide_border=true)](https://github.com/Trevor-67)
+
+## 🐍 Contribution Snake
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Trevor-67/Trevor-67/output/github-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Trevor-67/Trevor-67/output/github-snake.svg" />
+    <img alt="GitHub contribution snake" src="https://raw.githubusercontent.com/Trevor-67/Trevor-67/output/github-snake.svg" />
+  </picture>
+</p>
+
+---
+
 ## 🎯 Career Interests
 
 - Software Engineering
@@ -303,3 +323,7 @@ I'm open to software development opportunities, innovative projects, technical c
 ---
 
 ### Building practical solutions through code, data and innovation. 🚀
+
+<p align="center">
+  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0B1120,100:0891B2&height=120&section=footer" />
+</p>
