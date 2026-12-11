@@ -1,0 +1,9 @@
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="440" height="205"
+         viewBox="0 0 440 205">
+      <rect width="100%" height="100%"
+            rx="12" fill="#0B1120"/>
+      <text x="25" y="35" font-family="Arial,sans-serif" font-size="22" fill="#22D3EE">GitHub Statistics</text><text x="25" y="75" font-family="Arial,sans-serif" font-size="16" fill="#E2E8F0">Public repositories</text><text x="355" y="75" font-family="Arial,sans-serif" font-size="18" fill="#22D3EE">9</text><text x="25" y="107" font-family="Arial,sans-serif" font-size="16" fill="#E2E8F0">Stars earned (non-forks)</text><text x="355" y="107" font-family="Arial,sans-serif" font-size="18" fill="#22D3EE">12</text><text x="25" y="139" font-family="Arial,sans-serif" font-size="16" fill="#E2E8F0">Followers</text><text x="355" y="139" font-family="Arial,sans-serif" font-size="18" fill="#22D3EE">8</text><text x="25" y="171" font-family="Arial,sans-serif" font-size="16" fill="#E2E8F0">Contributions (past year)</text><text x="355" y="171" font-family="Arial,sans-serif" font-size="18" fill="#22D3EE">19</text>
+    </svg>
+    
